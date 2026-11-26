@@ -34,3 +34,6 @@ google-services.json
 
 # Dokka
 /docs/dokka/
+
+# macOS
+.DS_Store
