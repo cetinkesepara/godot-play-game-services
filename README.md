@@ -1,3 +1,13 @@
+> [!IMPORTANT]
+> ## Fork changes
+> This is a fork of [godot-sdk-integrations/godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services), not the official plugin.
+>
+> - **Forked from:** `v3.4.0`
+> - **Tested with:** Godot 4.7 on Android
+> - **Changes:** see [FORK.md](FORK.md)
+>
+> The documentation below is the original documentation of `v3.4.0` and does not cover the changes of this fork.
+
 # Godot Play Game Services
 Godot 4.3+ plugin for integration of the latest version of [Google Play Game Services SDK](https://developers.google.com/games/services/android/quickstart).
 
