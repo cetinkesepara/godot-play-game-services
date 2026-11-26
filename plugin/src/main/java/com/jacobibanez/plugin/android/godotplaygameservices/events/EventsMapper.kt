@@ -3,7 +3,6 @@ package com.jacobibanez.plugin.android.godotplaygameservices.events
 import android.annotation.SuppressLint
 import com.google.android.gms.games.event.Event
 import com.jacobibanez.plugin.android.godotplaygameservices.players.fromPlayer
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -16,7 +15,7 @@ fun fromEvent(godot: Godot, event: Event) = Dictionary().apply {
     event.iconImageUri?.let {
         put(
             "iconImageUri",
-            it.toStringAndSave(godot, "iconImageUri", event.eventId)
+            it.toString()
         )
     }
     put("name", event.name)

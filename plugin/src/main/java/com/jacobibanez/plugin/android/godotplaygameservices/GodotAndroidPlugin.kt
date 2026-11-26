@@ -2,6 +2,7 @@ package com.jacobibanez.plugin.android.godotplaygameservices
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import android.view.View
 import com.google.android.gms.games.PlayGamesSdk
@@ -12,6 +13,7 @@ import com.jacobibanez.plugin.android.godotplaygameservices.players.PlayersProxy
 import com.jacobibanez.plugin.android.godotplaygameservices.signals.getSignals
 import com.jacobibanez.plugin.android.godotplaygameservices.signin.SignInProxy
 import com.jacobibanez.plugin.android.godotplaygameservices.snapshots.SnapshotsProxy
+import com.jacobibanez.plugin.android.godotplaygameservices.utils.savePngToDevice
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin
 import org.godotengine.godot.plugin.SignalInfo
@@ -74,6 +76,19 @@ class GodotAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
         Log.d(pluginName, "Initializing Google Play Game Services")
         PlayGamesSdk.initialize(activity!!)
     }
+
+    /**
+     * Fork: loads a single image on request (images are no longer downloaded automatically).
+     * Saves it as a PNG into the app's cache directory.
+     *
+     * The method emits the [com.jacobibanez.plugin.android.godotplaygameservices.signals.HelperSignals.imageStored]
+     * signal with the file's absolute path. Nothing is emitted if the image cannot be loaded.
+     *
+     * @param uri An image URI from a loaded JSON (for example `scoreHolderIconImageUri`).
+     * @param fileName The file name to save the image as (only the name is used, never a path).
+     */
+    @UsedByGodot
+    fun loadImage(uri: String, fileName: String) = savePngToDevice(godot, Uri.parse(uri), fileName)
 
     /**
      * Use this method to check if the user is already authenticated. If the user is authenticated,

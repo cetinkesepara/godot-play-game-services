@@ -230,9 +230,9 @@ object EventsSignals {
 
 object HelperSignals {
     /**
-     * This signal is emitted everytime an image is downloaded and saved to the local storage.
+     * Fork: emitted when an image requested with loadImage is saved to the app's cache directory.
      *
-     * @return The stored file's path.
+     * @return The stored file's absolute path.
      */
     val imageStored = SignalInfo("imageStored", String::class.java)
 }

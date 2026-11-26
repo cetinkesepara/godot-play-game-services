@@ -1,7 +1,6 @@
 package com.jacobibanez.plugin.android.godotplaygameservices.games
 
 import com.google.android.gms.games.Game
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -20,19 +19,19 @@ fun fromGame(godot: Godot, game: Game) = Dictionary().apply {
     game.hiResImageUri?.let {
         put(
             "hiResImageUri",
-            it.toStringAndSave(godot, "hiResImageUri", game.applicationId)
+            it.toString()
         )
     }
     game.iconImageUri?.let {
         put(
             "iconImageUri",
-            it.toStringAndSave(godot, "iconImageUri", game.applicationId)
+            it.toString()
         )
     }
     game.featuredImageUri?.let {
         put(
             "featuredImageUri",
-            it.toStringAndSave(godot, "featuredImageUri", game.applicationId)
+            it.toString()
         )
     }
 }

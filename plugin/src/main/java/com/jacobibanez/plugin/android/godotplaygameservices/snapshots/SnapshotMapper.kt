@@ -5,7 +5,6 @@ import com.google.android.gms.games.snapshot.Snapshot
 import com.google.android.gms.games.snapshot.SnapshotMetadata
 import com.jacobibanez.plugin.android.godotplaygameservices.games.fromGame
 import com.jacobibanez.plugin.android.godotplaygameservices.players.fromPlayer
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -36,7 +35,7 @@ fun fromSnapshotMetadata(godot: Godot, metadata: SnapshotMetadata) = Dictionary(
     metadata.coverImageUri?.let {
         put(
             "coverImageUri",
-            it.toStringAndSave(godot, "coverImageUri", metadata.uniqueName)
+            it.toString()
         )
     }
 }

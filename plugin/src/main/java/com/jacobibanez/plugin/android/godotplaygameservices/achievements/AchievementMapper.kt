@@ -3,7 +3,6 @@ package com.jacobibanez.plugin.android.godotplaygameservices.achievements
 import com.google.android.gms.games.achievement.Achievement
 import com.google.android.gms.games.achievement.Achievement.TYPE_INCREMENTAL
 import com.jacobibanez.plugin.android.godotplaygameservices.players.fromPlayer
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -28,21 +27,13 @@ fun fromAchievement(godot: Godot, achievement: Achievement) = Dictionary().apply
     achievement.revealedImageUri?.let {
         put(
             "revealedImageUri",
-            it.toStringAndSave(
-                godot,
-                "revealedImageUri",
-                achievement.achievementId
-            )
+            it.toString()
         )
     }
     achievement.unlockedImageUri?.let {
         put(
             "unlockedImageUri",
-            it.toStringAndSave(
-                godot,
-                "unlockedImageUri",
-                achievement.achievementId
-            )
+            it.toString()
         )
     }
 }

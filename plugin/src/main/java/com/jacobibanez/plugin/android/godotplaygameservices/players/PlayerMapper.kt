@@ -3,7 +3,6 @@ package com.jacobibanez.plugin.android.godotplaygameservices.players
 import com.google.android.gms.games.Player
 import com.google.android.gms.games.PlayerLevel
 import com.google.android.gms.games.PlayerLevelInfo
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -30,41 +29,25 @@ fun fromPlayer(godot: Godot, player: Player) = Dictionary().apply {
     player.bannerImageLandscapeUri?.let {
         put(
             "bannerImageLandscapeUri",
-            it.toStringAndSave(
-                godot,
-                "bannerImageLandscapeUri",
-                player.playerId
-            )
+            it.toString()
         )
     }
     player.bannerImagePortraitUri?.let {
         put(
             "bannerImagePortraitUri",
-            it.toStringAndSave(
-                godot,
-                "bannerImagePortraitUri",
-                player.playerId
-            )
+            it.toString()
         )
     }
     player.hiResImageUri?.let {
         put(
             "hiResImageUri",
-            it.toStringAndSave(
-                godot,
-                "hiResImageUri",
-                player.playerId
-            )
+            it.toString()
         )
     }
     player.iconImageUri?.let {
         put(
             "iconImageUri",
-            it.toStringAndSave(
-                godot,
-                "iconImageUri",
-                player.playerId
-            )
+            it.toString()
         )
     }
 }

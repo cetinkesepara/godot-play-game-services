@@ -5,7 +5,6 @@ import com.google.android.gms.games.leaderboard.Leaderboard
 import com.google.android.gms.games.leaderboard.LeaderboardScore
 import com.google.android.gms.games.leaderboard.LeaderboardVariant
 import com.jacobibanez.plugin.android.godotplaygameservices.players.fromPlayer
-import com.jacobibanez.plugin.android.godotplaygameservices.utils.toStringAndSave
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 
@@ -24,19 +23,11 @@ fun fromLeaderboardScore(godot: Godot, score: LeaderboardScore) =
 
             put(
                 "scoreHolderHiResImageUri",
-                score.scoreHolderHiResImageUri.toStringAndSave(
-                    godot,
-                    "scoreHolderHiResImageUri",
-                    player.playerId
-                )
+                score.scoreHolderHiResImageUri.toString()
             )
             put(
                 "scoreHolderIconImageUri",
-                score.scoreHolderIconImageUri.toStringAndSave(
-                    godot,
-                    "scoreHolderIconImageUri",
-                    player.playerId
-                )
+                score.scoreHolderIconImageUri.toString()
             )
         }
     }
@@ -50,11 +41,7 @@ fun fromLeaderboard(godot: Godot, leaderboard: Leaderboard) = Dictionary().apply
     leaderboard.iconImageUri?.let {
         put(
             "iconImageUri",
-            it.toStringAndSave(
-                godot,
-                "iconImageUri",
-                leaderboard.leaderboardId
-            )
+            it.toString()
         )
     }
 }
