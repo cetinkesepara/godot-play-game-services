@@ -2,16 +2,24 @@
 extends EditorPlugin
 
 const PLUGIN_AUTOLOAD := &"GodotPlayGameServices"
+const AUTOLOAD_PATH := "res://addons/GodotPlayGameServices/scripts/autoloads/godot_play_game_services.gd"
+## Project setting: add the GodotPlayGameServices autoload (on by default). Turn it off to use
+## the plugin without an autoload (the clients work through PlayGamesPlugin), for example in
+## projects that also export to other platforms.
+const AUTOLOAD_SETTING := "godot_play_game_services/add_autoload"
 
 var _export_plugin: AndroidExportPlugin
 
 func _enter_tree() -> void:
 	_add_plugin()
-	_add_autoloads()
+	_add_settings()
+	_update_autoload()
+	ProjectSettings.settings_changed.connect(_update_autoload)
 
 func _exit_tree() -> void:
+	ProjectSettings.settings_changed.disconnect(_update_autoload)
 	_remove_plugin()
-	_remove_autoloads()
+	_remove_autoload()
 
 func _add_plugin() -> void:
 	_export_plugin = AndroidExportPlugin.new()
@@ -21,14 +29,29 @@ func _remove_plugin() -> void:
 	remove_export_plugin(_export_plugin)
 	_export_plugin = null
 
-func _add_autoloads() -> void:
-	add_autoload_singleton(PLUGIN_AUTOLOAD, "res://addons/GodotPlayGameServices/scripts/autoloads/godot_play_game_services.gd")
+func _add_settings() -> void:
+	if not ProjectSettings.has_setting(AUTOLOAD_SETTING):
+		ProjectSettings.set_setting(AUTOLOAD_SETTING, true)
+	ProjectSettings.set_initial_value(AUTOLOAD_SETTING, true)
+	ProjectSettings.add_property_info({"name": AUTOLOAD_SETTING, "type": TYPE_BOOL})
+	ProjectSettings.set_as_basic(AUTOLOAD_SETTING, true)
 
-func _remove_autoloads() -> void:
-	remove_autoload_singleton(PLUGIN_AUTOLOAD)
+## Adds or removes the autoload to match the project setting.
+func _update_autoload() -> void:
+	var wanted: bool = ProjectSettings.get_setting(AUTOLOAD_SETTING, true)
+	var present := ProjectSettings.has_setting("autoload/" + PLUGIN_AUTOLOAD)
+	if wanted and not present:
+		add_autoload_singleton(PLUGIN_AUTOLOAD, AUTOLOAD_PATH)
+	elif not wanted and present:
+		_remove_autoload()
+
+func _remove_autoload() -> void:
+	if ProjectSettings.has_setting("autoload/" + PLUGIN_AUTOLOAD):
+		remove_autoload_singleton(PLUGIN_AUTOLOAD)
 
 class AndroidExportPlugin extends EditorExportPlugin:
 	var _plugin_name = &"GodotPlayGameServices"
+	const STRINGS_FILE := "res://android/build/res/values/strings.xml"
 
 	func _supports_platform(platform):
 		if platform is EditorExportPlatformAndroid:
@@ -37,15 +60,22 @@ class AndroidExportPlugin extends EditorExportPlugin:
 
 
 	func _export_begin(features: PackedStringArray, is_debug: bool, path: String, flags: int) -> void:
+		if not features.has("android"):
+			return
+
 		var id = get_option("godot_play_game_services/game_id")
 		if id == "":
 			printerr("[{plugin_name}] Export [Game id] is empty.".format({"plugin_name": _plugin_name}))
 			print("Please add your game-id here: [Project > Export > Android > godot_play_game_services/game_id].")
 			return
 
-		var file := FileAccess.open("android/build/res/values/strings.xml", FileAccess.WRITE)
+		var file := FileAccess.open(ProjectSettings.globalize_path(STRINGS_FILE), FileAccess.WRITE)
+		if file == null:
+			printerr("[{plugin_name}] Could not write {file}. Is the Android build template installed?".format(
+				{"plugin_name": _plugin_name, "file": STRINGS_FILE}))
+			return
 		file.store_string("<?xml version=\"1.0\" encoding=\"utf-8\"?><resources><string translatable=\"false\" name=\"game_services_project_id\">%s</string></resources>" % id)
-		[]
+		file.close()
 
 		print("[{plugin_name}] added game-id {id} to [values/strings.xml]".format({"plugin_name": _plugin_name, "id": id}))
 

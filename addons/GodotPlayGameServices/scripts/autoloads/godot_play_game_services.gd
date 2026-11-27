@@ -1,16 +1,14 @@
 extends Node
-## Main Autoload of the plugin, which contains a reference to the android plugin itself.
+## Optional autoload of the plugin.
 ##
-## This Autoload contains the entrypoint to the android code, but you don't need
-## to use it directly. Some autoloads exposing the plugin functionality, as a wrapper
-## for GDScript code, are also loaded with the plugin.[br]
-## [br]
-## Remember to call the [method initialize] method of the plugin before
-## using it.
+## Kept for projects that already use [code]GodotPlayGameServices[/code]. Everything
+## is forwarded to [PlayGamesPlugin], which works without this autoload. The autoload
+## is added only when the project setting [code]godot_play_game_services/add_autoload[/code]
+## is on.
 
-## Signal emitted after an image is downloaded and saved to the device.[br]
+## Signal emitted after an image requested with [code]loadImage[/code] is saved to the device.[br]
 ## [br]
-## [param file_path]: The path to the stored file.
+## [param file_path]: The absolute path to the stored file.
 signal image_stored(file_path: String)
 
 enum PlayGamesPluginError {
@@ -18,47 +16,31 @@ enum PlayGamesPluginError {
 	PLUGIN_NOT_FOUND = 1
 }
 
-## Main entry point to the android plugin. With this object, you can call the 
-## kotlin methods directly.
-var android_plugin: Object
+## Main entry point to the android plugin (see [method PlayGamesPlugin.android_plugin]).
+var android_plugin: Object:
+	get:
+		return PlayGamesPlugin.android_plugin()
 
 ## A helper JSON marshaller to safely access JSON data from the plugin.
-var json_marshaller := JsonMarshaller.new()
+var json_marshaller: JsonMarshaller:
+	get:
+		return PlayGamesPlugin.json_marshaller
 
-## Call this method manually to initialize the plugin.[br]
+## Initializes the plugin. Optional: the clients initialize it themselves when needed.[br]
 ## [br]
-## You have to call this method before you use any of the clients of the plugin.
-## For example, a good place to do so, is in the [code]func _enter_tree() -> void:[/code]
-## virtual method, so when the Node is ready, the plugin is already initialized.[br]
-## [br]
-## Returns [PlayGamesPluginError.OK] if the plugin was initialized properly, or
+## Returns [PlayGamesPluginError.OK] if the plugin is available, or
 ## [PlayGamesPluginError.PLUGIN_NOT_FOUND] otherwise.
 func initialize() -> PlayGamesPluginError:
-	var plugin_name := "GodotPlayGameServices"
-	
-	if not android_plugin:
-		if Engine.has_singleton(plugin_name):
-			print("GodotPlayGameServices plugin initialized successfully.")
-			
-			android_plugin = Engine.get_singleton(plugin_name)
-			android_plugin.initialize()
-			
-			android_plugin.imageStored.connect(func(file_path: String):
-				image_stored.emit(file_path)
-			)
-			return PlayGamesPluginError.OK
-		else:
-			printerr("GodotPlayGameServices not found. Google Play Games Services will not work.")
-	
-	return PlayGamesPluginError.PLUGIN_NOT_FOUND
+	if PlayGamesPlugin.initialize() != PlayGamesPlugin.PlayGamesPluginError.OK:
+		return PlayGamesPluginError.PLUGIN_NOT_FOUND
+	if not android_plugin.imageStored.is_connected(_on_image_stored):
+		android_plugin.imageStored.connect(_on_image_stored)
+	return PlayGamesPluginError.OK
 
-## Displays the given image in the given texture rectangle.[br]
-## [br]
-## [param texture_rect]: The texture rectangle control to display the image.[br]
-## [param file_path]: The file path of the image, for example user://image.png.
+## Displays the given image in the given texture rectangle (see
+## [method PlayGamesPlugin.display_image_in_texture_rect]).
 func display_image_in_texture_rect(texture_rect: TextureRect, file_path: String) -> void:
-	if FileAccess.file_exists(file_path):
-		var image := Image.load_from_file(file_path)
-		texture_rect.texture = ImageTexture.create_from_image(image)
-	else:
-		print("File %s does not exist." % file_path)
+	PlayGamesPlugin.display_image_in_texture_rect(texture_rect, file_path)
+
+func _on_image_stored(file_path: String) -> void:
+	image_stored.emit(file_path)
