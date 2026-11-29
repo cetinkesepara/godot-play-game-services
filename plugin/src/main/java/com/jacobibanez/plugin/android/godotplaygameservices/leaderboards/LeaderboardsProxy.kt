@@ -39,7 +39,7 @@ class LeaderboardsProxy(
                 showAllLeaderboardsRequestCode,
                 null
             )
-        }
+        }.addOnFailureListener { exception -> Log.e(tag, "Failed to show all leaderboards. Cause: $exception", exception) }
     }
 
     fun showLeaderboard(leaderboardId: String) {
@@ -51,7 +51,7 @@ class LeaderboardsProxy(
                 showLeaderboardRequestCode,
                 null
             )
-        }
+        }.addOnFailureListener { exception -> Log.e(tag, "Failed to show leaderboard $leaderboardId. Cause: $exception", exception) }
     }
 
     fun showLeaderboardForTimeSpan(leaderboardId: String, timeSpan: Int) {
@@ -67,7 +67,7 @@ class LeaderboardsProxy(
                     showLeaderboardForTimeSpanRequestCode,
                     null
                 )
-            }
+            }.addOnFailureListener { exception -> Log.e(tag, "Failed to show leaderboard $leaderboardId for time span $timeSpan. Cause: $exception", exception) }
     }
 
     fun showLeaderboardForTimeSpanAndCollection(
@@ -89,7 +89,7 @@ class LeaderboardsProxy(
                     showLeaderboardForTimeSpanAndCollectionRequestCode,
                     null
                 )
-            }
+            }.addOnFailureListener { exception -> Log.e(tag, "Failed to show leaderboard $leaderboardId for time span $timeSpan and collection $collection. Cause: $exception", exception) }
     }
 
     fun submitScore(leaderboardId: String, score: Long) {
@@ -170,6 +170,8 @@ class LeaderboardsProxy(
                     } else {
                         emptyList()
                     }
+
+                safeBuffer.release()
 
                 emitSignal(
                     godot,

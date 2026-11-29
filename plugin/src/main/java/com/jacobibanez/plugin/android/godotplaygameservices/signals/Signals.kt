@@ -11,6 +11,8 @@ fun getSignals(): MutableSet<SignalInfo> = mutableSetOf(
     AchievementsSignals.achievementUnlocked,
     AchievementsSignals.achievementsLoaded,
     AchievementsSignals.achievementRevealed,
+    AchievementsSignals.achievementUpdated,
+    AchievementsSignals.achievementsLoadFailed,
 
     LeaderboardSignals.scoreSubmitted,
     LeaderboardSignals.scoreLoaded,
@@ -63,7 +65,8 @@ object AchievementsSignals {
      * [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.unlockAchievement]
      * or [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.setAchievementSteps] methods.
      *
-     * @return `true` if the achievement is unlocked. `false` otherwise. Also returns the id of the achievement.
+     * @return `true` if the achievement is unlocked. `false` otherwise, which includes a failed request
+     * (use [achievementUpdated] to tell them apart). Also returns the id of the achievement.
      */
     val achievementUnlocked =
         SignalInfo("achievementUnlocked", Boolean::class.javaObjectType, String::class.java)
@@ -82,6 +85,30 @@ object AchievementsSignals {
      */
     val achievementRevealed =
         SignalInfo("achievementRevealed", Boolean::class.javaObjectType, String::class.java)
+
+    /**
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.incrementAchievement],
+     * [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.unlockAchievement]
+     * or [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.setAchievementSteps] methods,
+     * together with [achievementUnlocked]. Unlike [achievementUnlocked], it tells a failed request apart from an
+     * accepted one that did not unlock the achievement.
+     *
+     * @return `true` if the server accepted the update, `false` if the request failed. `true` if the achievement
+     * is now unlocked, `false` otherwise (always `false` when the request failed). Also returns the id of the achievement.
+     */
+    val achievementUpdated = SignalInfo(
+        "achievementUpdated",
+        Boolean::class.javaObjectType,
+        Boolean::class.javaObjectType,
+        String::class.java
+    )
+
+    /**
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.loadAchievements]
+     * method and the achievements could not be loaded, right before [achievementsLoaded] is emitted with an empty list.
+     * It tells a failed load apart from a game with no achievements.
+     */
+    val achievementsLoadFailed = SignalInfo("achievementsLoadFailed")
 }
 
 /**

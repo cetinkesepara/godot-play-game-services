@@ -72,6 +72,8 @@ class PlayersProxy(
                         emptyList()
                     }
 
+                safeBuffer.release()
+
                 emitSignal(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,

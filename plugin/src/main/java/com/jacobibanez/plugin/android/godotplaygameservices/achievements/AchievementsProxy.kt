@@ -10,6 +10,8 @@ import com.jacobibanez.plugin.android.godotplaygameservices.BuildConfig
 import com.jacobibanez.plugin.android.godotplaygameservices.signals.AchievementsSignals.achievementRevealed
 import com.jacobibanez.plugin.android.godotplaygameservices.signals.AchievementsSignals.achievementUnlocked
 import com.jacobibanez.plugin.android.godotplaygameservices.signals.AchievementsSignals.achievementsLoaded
+import com.jacobibanez.plugin.android.godotplaygameservices.signals.AchievementsSignals.achievementUpdated
+import com.jacobibanez.plugin.android.godotplaygameservices.signals.AchievementsSignals.achievementsLoadFailed
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
 import org.godotengine.godot.plugin.GodotPlugin.emitSignal
@@ -39,6 +41,14 @@ class AchievementsProxy(
                     task.result,
                     achievementId
                 )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    true,
+                    task.result,
+                    achievementId
+                )
             } else {
                 Log.e(
                     tag,
@@ -49,6 +59,14 @@ class AchievementsProxy(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,
                     achievementUnlocked,
+                    false,
+                    achievementId
+                )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    false,
                     false,
                     achievementId
                 )
@@ -73,6 +91,8 @@ class AchievementsProxy(
                         emptyList()
                     }
 
+                safeBuffer.release()
+
                 emitSignal(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,
@@ -81,6 +101,7 @@ class AchievementsProxy(
                 )
             } else {
                 Log.e(tag, "Failed to load achievements. Cause: ${task.exception}", task.exception)
+                emitSignal(godot, BuildConfig.GODOT_PLUGIN_NAME, achievementsLoadFailed)
                 emitSignal(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,
@@ -127,6 +148,8 @@ class AchievementsProxy(
                 godot.getActivity()!!, intent,
                 showAchievementsRequestCode, null
             )
+        }.addOnFailureListener { exception ->
+            Log.e(tag, "Failed to show achievements. Cause: $exception", exception)
         }
     }
 
@@ -142,6 +165,14 @@ class AchievementsProxy(
                     true,
                     achievementId
                 )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    true,
+                    true,
+                    achievementId
+                )
             } else {
                 Log.e(
                     tag,
@@ -152,6 +183,14 @@ class AchievementsProxy(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,
                     achievementUnlocked,
+                    false,
+                    achievementId
+                )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    false,
                     false,
                     achievementId
                 )
@@ -174,6 +213,14 @@ class AchievementsProxy(
                     task.result,
                     achievementId
                 )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    true,
+                    task.result,
+                    achievementId
+                )
             } else {
                 Log.e(
                     tag,
@@ -184,6 +231,14 @@ class AchievementsProxy(
                     godot,
                     BuildConfig.GODOT_PLUGIN_NAME,
                     achievementUnlocked,
+                    false,
+                    achievementId
+                )
+                emitSignal(
+                    godot,
+                    BuildConfig.GODOT_PLUGIN_NAME,
+                    achievementUpdated,
+                    false,
                     false,
                     achievementId
                 )

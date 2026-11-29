@@ -5,10 +5,11 @@ class_name PlayGamesAchievementsClient extends Node
 ## This autoload exposes methods and signals to control the game achievements for
 ## the currently signed in player.
 
-## Signal emitted after calling the [method increment_achievement] 
-## or [method unlock_achievement] methods.[br]
+## Signal emitted after calling the [method increment_achievement],
+## [method unlock_achievement] or [method set_achievement_steps] methods.[br]
 ## [br]
-## [param is_unlocked]: Indicates if the achievement is unlocked or not.[br]
+## [param is_unlocked]: Indicates if the achievement is unlocked or not. [code]false[/code] also when the
+## request failed; use [signal achievement_updated] to tell them apart.[br]
 ## [param achievement_id]: The achievement id.
 signal achievement_unlocked(is_unlocked: bool, achievement_id: String)
 
@@ -23,6 +24,23 @@ signal achievements_loaded(achievements: Array[PlayGamesAchievement])
 ## [param is_revealed]: Indicates if the achievement is revealed or not.[br]
 ## [param achievement_id]: The achievement id.
 signal achievement_revealed(is_revealed: bool, achievement_id: String)
+
+## Signal emitted after calling the [method increment_achievement],
+## [method unlock_achievement] or [method set_achievement_steps] methods, together with
+## [signal achievement_unlocked]. Unlike that signal, it tells a failed request apart from an accepted
+## one that did not unlock the achievement.[br]
+## [br]
+## [param succeeded]: [code]true[/code] if the server accepted the update, [code]false[/code] if the
+## request failed.[br]
+## [param is_unlocked]: Indicates if the achievement is now unlocked ([code]false[/code] when the request
+## failed).[br]
+## [param achievement_id]: The achievement id.
+signal achievement_updated(succeeded: bool, is_unlocked: bool, achievement_id: String)
+
+## Signal emitted after calling the [method load_achievements] method when the achievements could not
+## be loaded, right before [signal achievements_loaded] is emitted with an empty array. It tells a
+## failed load apart from a game with no achievements.
+signal achievements_load_failed
 
 func _ready() -> void:
 	_connect_signals()
@@ -42,6 +60,13 @@ func _connect_signals() -> void:
 		)
 		PlayGamesPlugin.android_plugin().achievementRevealed.connect(func(is_revealed: bool, achievement_id: String):
 			achievement_revealed.emit(is_revealed, achievement_id)
+		)
+		PlayGamesPlugin.android_plugin().achievementUpdated.connect(
+			func(succeeded: bool, is_unlocked: bool, achievement_id: String) -> void:
+				achievement_updated.emit(succeeded, is_unlocked, achievement_id)
+		)
+		PlayGamesPlugin.android_plugin().achievementsLoadFailed.connect(func() -> void:
+			achievements_load_failed.emit()
 		)
 
 ## Use this method to increment a given achievement in the given amount. For normal 
