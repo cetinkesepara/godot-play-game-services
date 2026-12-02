@@ -6,12 +6,12 @@ class_name PlayGamesSnapshot extends RefCounted
 ## Constant passed to the [method show_saved_games] method to not limit the number of displayed saved files.  
 const DISPLAY_LIMIT_NONE := -1
 
-var content: PackedByteArray ## A [PackedByteArray] with the contents of the snapshot.
+var content: PackedByteArray ## A [PackedByteArray] with the contents of the snapshot (sent from Android as Base64).
 var metadata: PlayGamesSnapshotMetadata ## The metadata of the snapshot.
 
 ## Constructor that creates a Snapshot from a [Dictionary] containing the properties.
 func _init(dictionary: Dictionary) -> void:
-	if dictionary.has("content"): content = dictionary.content
+	if dictionary.has("content"): content = Marshalls.base64_to_raw(dictionary.content)
 	if dictionary.has("metadata"): metadata = PlayGamesSnapshotMetadata.new(dictionary.metadata)
 
 func _to_string() -> String:

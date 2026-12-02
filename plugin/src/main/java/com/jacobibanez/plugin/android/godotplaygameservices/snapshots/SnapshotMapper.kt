@@ -7,6 +7,7 @@ import com.jacobibanez.plugin.android.godotplaygameservices.games.fromGame
 import com.jacobibanez.plugin.android.godotplaygameservices.players.fromPlayer
 import org.godotengine.godot.Dictionary
 import org.godotengine.godot.Godot
+import android.util.Base64
 
 fun fromConflict(godot: Godot, origin: String, conflict: SnapshotConflict) = Dictionary().apply {
     put("origin", origin)
@@ -16,7 +17,7 @@ fun fromConflict(godot: Godot, origin: String, conflict: SnapshotConflict) = Dic
 }
 
 fun fromSnapshot(godot: Godot, snapshot: Snapshot) = Dictionary().apply {
-    put("content", snapshot.snapshotContents.readFully())
+    put("content", Base64.encodeToString(snapshot.snapshotContents.readFully(), Base64.NO_WRAP))
     put("metadata", fromSnapshotMetadata(godot, snapshot.metadata))
 }
 

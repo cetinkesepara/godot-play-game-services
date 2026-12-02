@@ -2,6 +2,66 @@
 
 Changes are listed per fork version, newest first.
 
+## ck-v1.3.0
+Builds on `ck-v1.2.0`.
+
+### Saved games you can trust
+
+#### Why
+`save_game` emitted `game_saved(true)` right after starting the commit, before Google answered, and never emitted
+`false`: a failed save looked saved, and a failure while opening the snapshot gave no answer at all. `load_game`
+answered only "not found" and stayed silent on every other error, so a game could not tell "no save in the cloud"
+from "the cloud could not be read". Opened snapshots were never closed. The contents travelled as a JSON array of
+signed bytes. Conflicts were always resolved automatically (and differently for saving and loading), and a conflict
+that reached the game could not be resolved: there was no method for it.
+
+#### What changed
+- **`game_saved` is emitted after the commit**, with `false` on any failure (opening, writing or committing).
+- **New signal `game_load_failed(file_name)`**: `load_game` now has three answers: `game_loaded(snapshot)`,
+  `game_loaded(null)` when the snapshot does not exist, and `game_load_failed` when it could not be read.
+- **Snapshots are closed** after they are read (`discardAndClose`), as Google's API asks.
+- **Contents travel as Base64.** `PlayGamesSnapshot.content` is still a `PackedByteArray`.
+- **Choose how conflicts are resolved.** `save_game` and `load_game` take an optional `resolution_policy`
+  (`PlayGamesSnapshotsClient.ResolutionPolicy`). The defaults are the old ones (`HIGHEST_PROGRESS` for saving,
+  `MOST_RECENTLY_MODIFIED` for loading), so nothing changes unless you pass one. With `MANUAL`, every conflict
+  emits `conflict_emitted` and must be resolved with the new `resolve_conflict(conflict_id, use_server_snapshot)`,
+  which emits `conflict_resolved(is_resolved, conflict_id)` (or `conflict_emitted` again, origin `RESOLVE`, if
+  another device changed the snapshot meanwhile). Conflicts that an automatic policy could not resolve can now be
+  resolved too. On the Android side the old `saveGame` / `loadGame` keep their parameters; the new
+  `saveGameWithPolicy` / `loadGameWithPolicy` take the policy.
+- **New signal `snapshots_load_failed`**, emitted when `load_snapshots` fails, right before `snapshots_loaded` is
+  emitted with an empty array (before, the plugin could also crash on an empty result).
+- **`delete_snapshot` answers on the GDScript side**: new signal `snapshot_deleted(is_deleted, snapshot_id)` (the
+  Android signal existed but the client never connected it). Every path answers, and the snapshot list is released.
+
+> [!WARNING]
+> With `ResolutionPolicy.MANUAL`, always resolve the conflicts you receive. An unresolved snapshot stays in conflict,
+> and every later save of it emits `conflict_emitted` again instead of saving.
+
+#### Example
+```gdscript
+@onready var snapshots: PlayGamesSnapshotsClient = $PlayGamesSnapshotsClient
+
+func _ready() -> void:
+	snapshots.game_loaded.connect(_on_game_loaded)
+	snapshots.game_load_failed.connect(_on_game_load_failed)
+	snapshots.conflict_emitted.connect(_on_conflict)
+	snapshots.load_game("progress", false, PlayGamesSnapshotsClient.ResolutionPolicy.MANUAL)
+
+func _on_game_loaded(snapshot: PlayGamesSnapshot) -> void:
+	if snapshot == null:
+		print("No save in the cloud yet.")
+	else:
+		print("Loaded %d bytes." % snapshot.content.size())
+
+func _on_game_load_failed(_file_name: String) -> void:
+	print("The cloud could not be read: try again later, never treat it as \"no save\".")
+
+func _on_conflict(conflict: PlayGamesSnapshotConflict) -> void:
+	# Look at both versions (conflict.server_snapshot, conflict.conflicting_snapshot) and keep one.
+	snapshots.resolve_conflict(conflict.conflict_id, true)
+```
+
 ## ck-v1.2.0
 Builds on `ck-v1.1.0`.
 

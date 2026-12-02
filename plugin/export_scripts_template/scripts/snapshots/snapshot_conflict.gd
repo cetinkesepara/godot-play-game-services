@@ -3,7 +3,7 @@ class_name PlayGamesSnapshotConflict extends RefCounted
 ##
 ## This is a GDSCript representation of Google's [url=https://developers.google.com/android/reference/com/google/android/gms/games/SnapshotsClient.SnapshotConflict]SnapshotConflict[/url].
 
-var origin: String ## The original caller of the method, either "SAVE" or "LOAD"
+var origin: String ## The original caller of the method: "SAVE", "LOAD" or "RESOLVE" (another conflict while resolving).
 var conflict_id: String ## The conflict id.
 var conflicting_snapshot: PlayGamesSnapshot ## The modified version of the Snapshot in the case of a conflict. This may not be the same as the version that you tried to save.
 var server_snapshot: PlayGamesSnapshot ## The most-up-to-date version of the Snapshot known by Google Play games services to be accurate for the player’s device.

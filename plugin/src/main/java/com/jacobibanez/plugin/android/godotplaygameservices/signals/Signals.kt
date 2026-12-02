@@ -27,8 +27,11 @@ fun getSignals(): MutableSet<SignalInfo> = mutableSetOf(
 
     SnapshotSignals.gameSaved,
     SnapshotSignals.gameLoaded,
+    SnapshotSignals.gameLoadFailed,
     SnapshotSignals.conflictEmitted,
+    SnapshotSignals.conflictResolved,
     SnapshotSignals.snapshotsLoaded,
+    SnapshotSignals.snapshotsLoadFailed,
     SnapshotSignals.snapshotDeleted,
     EventsSignals.eventsLoaded,
     EventsSignals.eventsLoadedByIds,
@@ -189,7 +192,10 @@ object PlayerSignals {
 
 object SnapshotSignals {
     /**
-     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.saveGame] method.
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.saveGame]
+     * or [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.saveGameWithPolicy] method, after the
+     * snapshot was committed. On any failure it is emitted with false. If a conflict has to be resolved,
+     * [conflictEmitted] is emitted instead.
      *
      * @return A boolean indicating if the game was saved or not, and the name and description of the save file.
      */
@@ -209,6 +215,15 @@ object SnapshotSignals {
     val gameLoaded = SignalInfo("gameLoaded", String::class.java)
 
     /**
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.loadGame] method
+     * and the snapshot could not be read (network or server error, or unreadable data). Not emitted when the snapshot
+     * does not exist: [gameLoaded] is then emitted with null.
+     *
+     * @return The name of the save file.
+     */
+    val gameLoadFailed = SignalInfo("gameLoadFailed", String::class.java)
+
+    /**
      * This signal is emitted when saving or loading a game, whenever a conflict occurs.
      *
      * @return A [Dictionary] representing a [com.google.android.gms.games.SnapshotsClient.SnapshotConflict](https://developers.google.com/android/reference/com/google/android/gms/games/SnapshotsClient.SnapshotConflict), with an additional field `origin` which indicates whether the `SAVE` or `LOAD` method triggered this conflict.
@@ -216,11 +231,29 @@ object SnapshotSignals {
     val conflictEmitted = SignalInfo("conflictEmitted", String::class.java)
 
     /**
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.resolveConflict] method.
+     * If another device changed the snapshot meanwhile, [conflictEmitted] is emitted again instead (origin `RESOLVE`).
+     *
+     * @return Whether the conflict was resolved, and the conflict id.
+     */
+    val conflictResolved = SignalInfo(
+        "conflictResolved",
+        Boolean::class.javaObjectType,
+        String::class.java
+    )
+
+    /**
      * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.loadSnapshots] method.
      *
      * @return A [List] of [com.google.android.gms.games.snapshot.SnapshotMetadata](https://developers.google.com/android/reference/com/google/android/gms/games/snapshot/SnapshotMetadata).
      */
     val snapshotsLoaded = SignalInfo("snapshotsLoaded", String::class.java)
+
+    /**
+     * This signal is emitted when calling the [com.jacobibanez.plugin.android.godotplaygameservices.GodotAndroidPlugin.loadSnapshots]
+     * method and the snapshots could not be loaded, right before [snapshotsLoaded] is emitted with null.
+     */
+    val snapshotsLoadFailed = SignalInfo("snapshotsLoadFailed")
 
     /**
      * This signal is emitted when calling the [deleteSnapshot] method.

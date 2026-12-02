@@ -6,6 +6,8 @@ import android.net.Uri
 import android.util.Log
 import android.view.View
 import com.google.android.gms.games.PlayGamesSdk
+import com.google.android.gms.games.SnapshotsClient.RESOLUTION_POLICY_HIGHEST_PROGRESS
+import com.google.android.gms.games.SnapshotsClient.RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED
 import com.jacobibanez.plugin.android.godotplaygameservices.achievements.AchievementsProxy
 import com.jacobibanez.plugin.android.godotplaygameservices.events.EventsProxy
 import com.jacobibanez.plugin.android.godotplaygameservices.leaderboards.LeaderboardsProxy
@@ -444,7 +446,32 @@ class GodotAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
         saveData: ByteArray,
         playedTimeMillis: Long,
         progressValue: Long
-    ) = snapshotsProxy.saveGame(fileName, description, saveData, playedTimeMillis, progressValue)
+    ) = snapshotsProxy.saveGame(
+        fileName, description, saveData, playedTimeMillis, progressValue,
+        RESOLUTION_POLICY_HIGHEST_PROGRESS
+    )
+
+    /**
+     * Saves game data to the Google Cloud like [saveGame], with the given conflict resolution policy. This method
+     * emits the [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.gameSaved] signal, or
+     * [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.conflictEmitted] if a conflict
+     * has to be resolved with [resolveConflict].
+     *
+     * @param resolutionPolicy One of Google's [SnapshotsClient](https://developers.google.com/android/reference/com/google/android/gms/games/SnapshotsClient)
+     * RESOLUTION_POLICY_ constants: MANUAL (-1), LONGEST_PLAYTIME (1), LAST_KNOWN_GOOD (2), MOST_RECENTLY_MODIFIED (3),
+     * HIGHEST_PROGRESS (4). [saveGame] uses HIGHEST_PROGRESS.
+     */
+    @UsedByGodot
+    fun saveGameWithPolicy(
+        fileName: String,
+        description: String,
+        saveData: ByteArray,
+        playedTimeMillis: Long,
+        progressValue: Long,
+        resolutionPolicy: Int
+    ) = snapshotsProxy.saveGame(
+        fileName, description, saveData, playedTimeMillis, progressValue, resolutionPolicy
+    )
 
     /**
      * Loads game data from the Google Cloud. This method emits the [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.gameLoaded]
@@ -456,7 +483,33 @@ class GodotAndroidPlugin(godot: Godot) : GodotPlugin(godot) {
      */
     @UsedByGodot
     fun loadGame(fileName: String, createIfNotFound: Boolean = false) =
-        snapshotsProxy.loadGame(fileName, createIfNotFound)
+        snapshotsProxy.loadGame(fileName, createIfNotFound, RESOLUTION_POLICY_MOST_RECENTLY_MODIFIED)
+
+    /**
+     * Loads game data from the Google Cloud like [loadGame], with the given conflict resolution policy. This method
+     * emits the [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.gameLoaded],
+     * [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.gameLoadFailed] or
+     * [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.conflictEmitted] signal.
+     *
+     * @param resolutionPolicy See [saveGameWithPolicy]. [loadGame] uses MOST_RECENTLY_MODIFIED.
+     */
+    @UsedByGodot
+    fun loadGameWithPolicy(fileName: String, createIfNotFound: Boolean, resolutionPolicy: Int) =
+        snapshotsProxy.loadGame(fileName, createIfNotFound, resolutionPolicy)
+
+    /**
+     * Resolves a conflict emitted by the [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.conflictEmitted]
+     * signal by keeping one of its two snapshots whole. This method emits the
+     * [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.conflictResolved] signal, or
+     * [com.jacobibanez.plugin.android.godotplaygameservices.signals.SnapshotSignals.conflictEmitted] again if another
+     * device changed the snapshot meanwhile.
+     *
+     * @param conflictId The id of the conflict.
+     * @param useServerSnapshot True keeps the server snapshot, false keeps the conflicting snapshot.
+     */
+    @UsedByGodot
+    fun resolveConflict(conflictId: String, useServerSnapshot: Boolean) =
+        snapshotsProxy.resolveConflict(conflictId, useServerSnapshot)
 
     /**
      * Loads the list of [com.google.android.gms.games.snapshot.SnapshotMetadata](https://developers.google.com/android/reference/com/google/android/gms/games/snapshot/SnapshotMetadata)
